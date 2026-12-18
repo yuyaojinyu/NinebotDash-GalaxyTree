@@ -911,21 +911,18 @@ public func drawGalaxyTreeTheme(
 
 public func drawGalaxyTreeNitro(
     canvas: DashCanvas,
-    powerFX: PowerFXState,
-    reactiveFX: ReactiveThemeState,
-    s: TelemetrySnapshot
+    ctx: NitroEffectContext
 ) {
-    let ctx = beginReactiveThemeFrame(
-        themeKey: "galaxy_tree",
-        canvas: canvas,
-        state: reactiveFX,
-        powerFX: powerFX,
-        s: s
-    )
     let W = ctx.screen.width
     let H = ctx.screen.height
     let unit = mPx(ctx.metrics, 1.0)
-    let level = dClamp(dMax(powerFX.activeMix, toDouble(s.nitro.level) / 100.0), 0.0, 1.0)
+    let activeMix = dClamp(ctx.fx.activeMix, 0.0, 1.0)
+    let takeoverMix = dClamp(ctx.fx.takeoverMix, 0.0, 1.0)
+    let strobeMix = dClamp(ctx.fx.strobeMix, 0.0, 1.0)
+    let level = dClamp(dMax(activeMix, takeoverMix) * 0.82 + strobeMix * 0.18, 0.0, 1.0)
+    if level <= 0.01 {
+        return
+    }
 
     canvas.drawRadialGlow(
         cx: W * 0.5, cy: H * 0.52, radius: W * 0.55,

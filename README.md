@@ -14,11 +14,17 @@ AIGC:
 纯代码绘制的粒子星河圣诞树主题，参考网页作品 `galaxy-christmas-tree`（作者 zwxll）的建模与动画思路，在车机 HotTheme 纯绘制环境中重新实现。
 
 - 主题 id：`galaxy_christmas_tree`
-- 版本：0.2.4
-- 入口：`drawGalaxyTreeTheme`
-- 氮气入口：`drawGalaxyTreeNitro`
+- 版本：0.2.5
+- 入口：`drawGalaxyTreeTheme`（canvas, powerFX, reactiveFX, s）
+- 氮气入口：`drawGalaxyTreeNitro`（canvas, ctx: NitroEffectContext）
 - 素材：无（`assets: []`），零贴图、零字体文件、零音频
 - 依赖：仅 `import Foundation`
+
+## v0.2.5 修复
+
+实机导入报错：`第912行编译错误：氮气入口函数 drawGalaxyTreeNitro 必须接受2个参数 (canvas, ctx)`。
+
+v0.2.4 的氮气入口误写成与主入口相同的四参数形态（canvas, powerFX, reactiveFX, s），宿主对 `nitroEntry` 只认 `(canvas, ctx: NitroEffectContext)`，故编译期即被拒。v0.2.5 改为二参数签名，辉光与 NITRO 文字改由 `ctx.fx.activeMix / takeoverMix / strobeMix` 驱动，并补 `level <= 0.01` 早退。
 
 ## 画面构成
 
@@ -75,6 +81,7 @@ AIGC:
 4. **单参数 smoothstep**：运行时 `smoothstep(t)` 只有一个参数，需自行封装 `gtSstep(e0, e1, x)`。
 5. **不使用 `weight:` 参数**：`drawText` 传 `weight:` 在部分环境会整段不绘制（本地模拟器实测 0 像素），故全部文字改用字号与 `glowColor` 表现粗细。
 6. **祝福语避免中文**：字体缺失环境会渲染成方框，改用英文。
+7. **氮气入口签名固定为二参数**：`nitroEntry` 只接受 `(canvas, ctx: NitroEffectContext)`，写成主入口的四参数形态会在宿主编译期直接报错。本地跑图只调主入口，故另设静态检查脚本 `check_theme.py` 专门核验入口签名。
 
 ## 版权与致谢
 
