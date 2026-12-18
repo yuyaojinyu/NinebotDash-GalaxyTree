@@ -14,11 +14,17 @@ AIGC:
 纯代码绘制的粒子星河圣诞树主题，参考网页作品 `galaxy-christmas-tree`（作者 zwxll）的建模与动画思路，在车机 HotTheme 纯绘制环境中重新实现。
 
 - 主题 id：`galaxy_christmas_tree`
-- 版本：0.2.5
+- 版本：0.2.6
 - 入口：`drawGalaxyTreeTheme`（canvas, powerFX, reactiveFX, s）
 - 氮气入口：`drawGalaxyTreeNitro`（canvas, ctx: NitroEffectContext）
 - 素材：无（`assets: []`），零贴图、零字体文件、零音频
 - 依赖：仅 `import Foundation`
+
+## v0.2.6 修复
+
+实机导入报错：`第 538 行编译错误：调用 DashCanvas.drawText 缺少必填参数 weight`。
+
+宿主 `drawText` 签名为 `drawText(text, x, y, size, weight, color, align, monoDigits, glowColor, skew, kern, strokeColor, strokeWidthPercent)`，其中 `weight` 无默认值、属编译期必填。v0.2.5 的 7 处 `drawText` 调用全部省略了它，本地解释器对缺参不报错，故未暴露。v0.2.6 按字形层级补齐：速度数字 `.heavy`、`km/h` `.medium`、电量与档位 `.bold`、祝福语主行 `.heavy` / 副行 `.bold`、`NITRO` `.semibold`。
 
 ## v0.2.5 修复
 

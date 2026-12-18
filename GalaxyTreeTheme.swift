@@ -539,6 +539,7 @@ private func gtDrawHud(
         text: fmt0(s.speedKmh),
         x: 16.0 * unit, y: baseY,
         size: 21.0 * unit,
+        weight: .heavy,
         color: rgba(255.0, 248.0, 232.0, 0.94),
         align: .left,
         monoDigits: true
@@ -547,6 +548,7 @@ private func gtDrawHud(
         text: "km/h",
         x: 52.0 * unit, y: baseY - 1.0 * unit,
         size: 8.0 * unit,
+        weight: .medium,
         color: rgba(176.0, 196.0, 240.0, 0.68),
         align: .left
     )
@@ -554,6 +556,7 @@ private func gtDrawHud(
         text: fmt0(s.batteryPercent) + "%",
         x: W - 16.0 * unit, y: baseY,
         size: 13.0 * unit,
+        weight: .bold,
         color: rgba(198.0, 222.0, 255.0, 0.86),
         align: .right,
         monoDigits: true
@@ -562,6 +565,7 @@ private func gtDrawHud(
         text: s.vehicleGear.label,
         x: W - 16.0 * unit, y: baseY - 17.0 * unit,
         size: 11.0 * unit,
+        weight: .bold,
         color: rgba(255.0, 214.0, 150.0, 0.78),
         align: .right
     )
@@ -757,14 +761,14 @@ private func gtDrawBlessing(canvas: DashCanvas, W: Double, H: Double, showT: Dou
     canvas.drawText(
         text: "Merry Christmas",
         x: W * 0.5, y: H * 0.20,
-        size: 20.0 * unit, color: rgba(255.0, 246.0, 224.0, 0.95 * a),
+        size: 20.0 * unit, weight: .heavy, color: rgba(255.0, 246.0, 224.0, 0.95 * a),
         align: .center, kern: 0.08,
         glowColor: rgba(255.0, 206.0, 150.0, 0.55 * a)
     )
     canvas.drawText(
         text: "ALWAYS  BRIGHT",
         x: W * 0.5, y: H * 0.26,
-        size: 10.0 * unit, color: rgba(196.0, 220.0, 255.0, 0.82 * a),
+        size: 10.0 * unit, weight: .bold, color: rgba(196.0, 220.0, 255.0, 0.82 * a),
         align: .center, kern: 0.40
     )
 }
@@ -933,6 +937,7 @@ public func drawGalaxyTreeNitro(
         text: "NITRO",
         x: W * 0.5, y: H - 30.0 * unit,
         size: 10.0 * unit,
+        weight: .semibold,
         color: rgba(190.0, 226.0, 255.0, 0.50 + 0.35 * level),
         align: .center,
         kern: 0.24
