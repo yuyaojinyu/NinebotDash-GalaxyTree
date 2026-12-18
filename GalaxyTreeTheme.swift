@@ -534,6 +534,8 @@ private func gtDrawHud(
     unit: Double
 ) {
     let baseY = H - 12.0 * unit
+    let battRaw = s.vehicleBatteryPercent
+    let battText = (battRaw == nil) ? "--" : fmt0(battRaw ?? 0.0) + "%"
 
     canvas.drawText(
         text: fmt0(s.speedKmh),
@@ -553,7 +555,7 @@ private func gtDrawHud(
         align: .left
     )
     canvas.drawText(
-        text: fmt0(s.batteryPercent) + "%",
+        text: battText,
         x: W - 16.0 * unit, y: baseY,
         size: 13.0 * unit,
         weight: .bold,
@@ -807,7 +809,7 @@ public func drawGalaxyTreeTheme(
     let front = dClamp(gGt.intro, 0.0, 1.0) * 1.07
 
     // 烟花秀：P 档静止 1.5s 触发，每次停车只放一次
-    let parkNow = ((s.vehicleGear.label == "P") || (s.gear == "P")) && (s.speedKmh < 1.0)
+    let parkNow = (s.vehicleGear.label == "P") && (s.speedKmh < 1.0)
     if parkNow {
         gGt.parkT = gGt.parkT + dt
     } else {
@@ -834,7 +836,7 @@ public func drawGalaxyTreeTheme(
     var target = 0.0
     if bursting {
         target = 1.0
-    } else if s.nitro.active == true {
+    } else if s.nitro.isActive {
         target = 1.0
     } else if powerFX.activeMix > 0.25 {
         target = 1.0

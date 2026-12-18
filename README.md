@@ -14,11 +14,25 @@ AIGC:
 纯代码绘制的粒子星河圣诞树主题，参考网页作品 `galaxy-christmas-tree`（作者 zwxll）的建模与动画思路，在车机 HotTheme 纯绘制环境中重新实现。
 
 - 主题 id：`galaxy_christmas_tree`
-- 版本：0.2.6
+- 版本：0.2.7
 - 入口：`drawGalaxyTreeTheme`（canvas, powerFX, reactiveFX, s）
 - 氮气入口：`drawGalaxyTreeNitro`（canvas, ctx: NitroEffectContext）
 - 素材：无（`assets: []`），零贴图、零字体文件、零音频
 - 依赖：仅 `import Foundation`
+
+## v0.2.7 修复
+
+实机导入报错：`第 810 行运行错误：宿主对象不包含属性 .gear`。
+
+宿主的 `TelemetrySnapshot` 不是普通 Swift 结构体，热载环境下属性访问走**名字查表**（`FluxHostBindings.swift` 的 `case .telemetry(let s)` 白名单），表里没有的名字会在运行期直接抛错，本地沙盒 `hostenv.py` 属性更宽，故未暴露。三处越界写法与改法：
+
+| 位置 | 原写法 | 宿主真实字段 | v0.2.7 改法 |
+| --- | --- | --- | --- |
+| 第 810 行 停车判定 | `s.gear == "P"` | 无 `.gear`，只有 `s.vehicleGear.label` | `s.vehicleGear.label == "P"` |
+| 第 556 行 电量 HUD | `s.batteryPercent` | 无 `.batteryPercent`，只有 `s.vehicleBatteryPercent`（可空） | 取 `s.vehicleBatteryPercent`，为 nil 时显示 `--` |
+| 第 837 行 氮气判定 | `s.nitro.active` | `nitroReading` 只有 `.isActive` | `s.nitro.isActive` |
+
+同时在 `check_theme.py` 增补 `check_host_props`：直接解析 `src/HotTheme/FluxHostBindings.swift` 的属性白名单，静态核验源码里所有 `s.*`、`s.nitro.*`、`s.vehicleGear.*` 访问，杜绝此类"沙盒能跑、实机报错"的漏检。
 
 ## v0.2.6 修复
 
