@@ -1,0 +1,87 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: 491d584abbfc91e3a297396456fcb55e_1d54c4e4fb2911f18882525400075d61
+    ReservedCode1: f+qmRK6BIN1jXeJnM1u695xmkNGBNnp/OiCJSteeXqo47EhGq3pc4jUpyMaiUWzdHrBoS+LDhVblE4UgU8N5oNqlcFNayl4/iDDrqOo6Rlnqc11i1nOxmqH/A1zlqp1Pj4Q99Em5BeZDA8w5NPP/+Rt5UhD/E2S+iBKupQiwI6tPbLtfj6kptaUgamI=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: 491d584abbfc91e3a297396456fcb55e_1d54c4e4fb2911f18882525400075d61
+    ReservedCode2: f+qmRK6BIN1jXeJnM1u695xmkNGBNnp/OiCJSteeXqo47EhGq3pc4jUpyMaiUWzdHrBoS+LDhVblE4UgU8N5oNqlcFNayl4/iDDrqOo6Rlnqc11i1nOxmqH/A1zlqp1Pj4Q99Em5BeZDA8w5NPP/+Rt5UhD/E2S+iBKupQiwI6tPbLtfj6kptaUgamI=
+---
+
+# 星河圣诞树（galaxy_christmas_tree）
+
+纯代码绘制的粒子星河圣诞树主题，参考网页作品 `galaxy-christmas-tree`（作者 zwxll）的建模与动画思路，在车机 HotTheme 纯绘制环境中重新实现。
+
+- 主题 id：`galaxy_christmas_tree`
+- 版本：0.2.4
+- 入口：`drawGalaxyTreeTheme`
+- 氮气入口：`drawGalaxyTreeNitro`
+- 素材：无（`assets: []`），零贴图、零字体文件、零音频
+- 依赖：仅 `import Foundation`
+
+## 画面构成
+
+| 层 | 内容 |
+| --- | --- |
+| 夜空 | 纵向渐变深蓝底 + 两处低成本径向辉光 |
+| 背景星辰 | 缓慢闪烁的远景光点 |
+| 地面星盘 | 同心环 + 四螺旋臂，作为树的底座光圈 |
+| 主螺旋带 | 暖金连续光带（`drawLine` 逐段相连，非离散点） |
+| 副螺旋带 | 青蓝细带，与主带反向错相缠绕 |
+| 亮边层 | 沿主螺旋内缘的高亮光点 |
+| 流苏 / 体积层 | 稀疏填充点，提供锥体纵深与蓬松感 |
+| 装饰球 | 沿螺旋分布的高亮球体，带辉光 |
+| 顶星 | 十字星芒 + 径向辉光 |
+| 飘雪 | 前景缓落雪花 |
+| HUD | 左下速度 + 右下电量、档位 |
+
+## 交互与触发
+
+| 行为 | 触发条件 | 说明 |
+| --- | --- | --- |
+| 开屏生长动画 | 主题启动后 3.6s 内 | 粒子自底向上浮现，先半径 1.42 倍扩散再收拢归位，伴随亮度脉冲 |
+| 自动缓慢自转 | 常驻 | 相机 yaw 匀速推进 |
+| 星云散开 | 氮气激活 / `powerFX.activeMix > 0.25` / 时速 > 46 km/h | `morph` 平滑过渡，粒子径向散开、上下浮动、螺旋解构，光带变细变淡 |
+| 烟花秀 | P 档且车速 < 1 km/h 持续 1.5s，每次停车一放 | 总时长约 11.8s |
+
+## 烟花秀时间线
+
+| 时间段 | 内容 |
+| --- | --- |
+| 0 – 3.3s | 画面压暗，粒子重排为 7 段光绘数字 3 → 2 → 1 |
+| 3.34s – 8.6s | 左右两侧交替小礼花，每 0.52s 一发，共 8 发，多色（金橙 / 珊瑚 / 粉红 / 蓝紫） |
+| 7.9s – 9.8s | 中央主礼花绽放，取主题 accent 色，带双层尾迹与中心辉光 |
+| 8.2s – 11.0s | 祝福语浮出：`Merry Christmas` / `ALWAYS  BRIGHT` |
+| 11.8s | 收尾，回落至聚合态 |
+
+## 性能预算
+
+本地 FluxRuntime 同构模拟器实测（480×272，30fps）：
+
+| 场景 | 峰值指令 / 帧 | 余量 |
+| --- | --- | --- |
+| 常驻树态 | 约 40 万 | 约 33% |
+| 散开态 | 470,356 | 21.6% |
+| 烟花秀全程（380 帧） | 425,344 | 29.1% |
+
+上限 600,000 指令/帧、8,192 draw calls、0.25s 帧超时。全部帧通过，无拦截。
+
+## 实现要点
+
+1. **确定性伪随机**：全部用 `dSin(i * seed)` 序列生成抖动，不用随机数，保证帧间稳定与可复现。
+2. **单粒单次三角**：每个粒子只做一次三角函数抖动，避免重复哈希导致指令爆炸（首版 v001 即因哈希过密在第 34 帧撞上 600,001 上限）。
+3. **丝带用线段而非点**：主螺旋用隔点采样后 `drawLine` 相连，16 段连线即可读出连续光带，比密集点阵省一个数量级。
+4. **单参数 smoothstep**：运行时 `smoothstep(t)` 只有一个参数，需自行封装 `gtSstep(e0, e1, x)`。
+5. **不使用 `weight:` 参数**：`drawText` 传 `weight:` 在部分环境会整段不绘制（本地模拟器实测 0 像素），故全部文字改用字号与 `glowColor` 表现粗细。
+6. **祝福语避免中文**：字体缺失环境会渲染成方框，改用英文。
+
+## 版权与致谢
+
+构图、螺旋树模型与开屏 / 散开 / 烟花三段节奏参考自网页作品：
+
+- 在线体验：https://zwxll.github.io/galaxy-christmas-tree/
+- 源码：https://github.com/zwxll/galaxy-christmas-tree
+
+本主题为纯绘制层面的重新实现，未复用其任何代码、贴图或音频素材；若二次分发请保留上述署名。
+*（内容由AI生成，仅供参考）*
